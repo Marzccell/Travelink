@@ -1,0 +1,184 @@
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/../app/support.php';
+require __DIR__ . '/../app/database.php';
+require __DIR__ . '/../app/reservations.php';
+require __DIR__ . '/../app/actions.php';
+require __DIR__ . '/../app/views/components.php';
+
+$sessionDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'travelink-sessions-' . substr(hash('sha256', __DIR__), 0, 12);
+if (!is_dir($sessionDirectory)) {
+    @mkdir($sessionDirectory, 0700);
+}
+session_name('TRAVELINKSESSID');
+$sessionReady = is_dir($sessionDirectory) && @session_start([
+    'save_path' => $sessionDirectory,
+    'use_strict_mode' => true,
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Lax',
+    'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+]);
+$_SESSION['_token'] ??= bin2hex(random_bytes(32));
+header('Content-Type: text/html; charset=utf-8');
+
+$titles = [
+    'beranda' => 'Hotel di Surabaya', 'hotel' => 'Cari Hotel', 'detail' => 'Detail Hotel', 'destinasi' => 'Destinasi',
+    'masuk' => 'Masuk', 'daftar' => 'Daftar', 'ringkasan' => 'Ringkasan Pesanan', 'pesanan' => 'Pesanan Saya',
+    'pesanan-detail' => 'Detail Pesanan', 'konfirmasi' => 'Konfirmasi', 'admin' => 'Dashboard Admin',
+    'reservasi' => 'Detail Reservasi', 'error' => 'Travelink',
+];
+
+$page = input($_GET, 'page', 'beranda');
+$error = null;
+$user = null;
+$message = null;
+$code = input($_GET, 'code');
+$slug = input($_GET, 'id');
+
+if (!$sessionReady) {
+    http_response_code(503);
+    $page = 'error';
+    $message = 'PHP gagal membuka sesi Travelink. Periksa izin direktori temporer.';
+    require __DIR__ . '/../app/views/layout.php';
+    exit;
+}
+
+try {
+    $db = connect();
+    if (isset($_SESSION['user_id'])) {
+        $user = query($db, 'SELECT id, name, email, role FROM users WHERE id = ?', [$_SESSION['user_id']])->fetch() ?: null;
+    }
+    if (!isset($titles[$page]) && $page !== 'keluar') {
+        http_response_code(404);
+        $page = 'error';
+        $message = 'Halaman tidak ditemukan.';
+    }
+    if (in_array($page, ['admin', 'reservasi'], true) && ($user['role'] ?? null) !== 'admin') {
+        if (!$user && $_SERVER['REQUEST_METHOD'] === 'GET') {
+            redirect('masuk');
+        }
+        http_response_code(403);
+        $page = 'error';
+        $message = 'Halaman ini hanya tersedia untuk admin.';
+    }
+    if (in_array($page, ['ringkasan', 'pesanan', 'pesanan-detail', 'konfirmasi'], true)) {
+        requireCustomer($user, $page === 'ringkasan' ? 'ringkasan' : 'pesanan');
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'error') {
+        if (!hash_equals($_SESSION['_token'], input($_POST, '_token'))) {
+            http_response_code(403);
+            $page = 'error';
+            $message = 'Sesi formulir habis. Buka halaman sebelumnya dan coba lagi.';
+        } else {
+            switch ($page) {
+                case 'masuk':
+                case 'daftar':
+                    $error = authenticate($db, $page === 'daftar');
+                    break;
+                case 'keluar':
+                    $_SESSION = [];
+                    session_regenerate_id(true);
+                    redirect('beranda');
+                case 'detail':
+                    $error = startBooking($db, $user, $slug);
+                    break;
+                case 'ringkasan':
+                    $error = checkoutAction($db, $user);
+                    break;
+                case 'reservasi':
+                    if (updateBookingStatus($db, $code, input($_POST, 'status'))) {
+                        redirect('reservasi', ['code' => $code]);
+                    }
+                    $error = 'Perubahan status tidak tersedia untuk reservasi ini.';
+                    break;
+                default:
+                    http_response_code(405);
+                    $page = 'error';
+                    $message = 'Tindakan ini tidak tersedia.';
+            }
+        }
+    }
+
+    [$stay, $searchError] = selectStay();
+    switch ($page) {
+        case 'beranda':
+            $hotels = array_slice(catalog($db, CITY), 0, 3);
+            break;
+        case 'hotel':
+            $city = mb_substr(trim(input($_GET, 'city', CITY)), 0, 64) ?: CITY;
+            $stars = input($_GET, 'stars');
+            if (!in_array($stars, ['1', '2', '3', '4', '5'], true)) {
+                $stars = '';
+            }
+            $hotels = catalog($db, $city, $stars);
+            if (!$searchError) {
+                $hotels = applyAvailability($db, $hotels, $stay);
+                usort($hotels, static fn ($first, $second) => ($second['available'] > 0) <=> ($first['available'] > 0));
+            }
+            break;
+        case 'detail':
+            $hotel = hotelBySlug($db, $slug);
+            if (!$hotel) {
+                http_response_code(404);
+                $page = 'error';
+                $message = 'Hotel tidak ditemukan.';
+                break;
+            }
+            if (!$searchError) {
+                [$hotel] = applyAvailability($db, [$hotel], $stay);
+            }
+            $gallery = input($_GET, 'foto') === '2' ? 2 : 1;
+            break;
+        case 'destinasi':
+            $islands = json_decode(file_get_contents(__DIR__ . '/../app/destinations.json'), true, 512, JSON_THROW_ON_ERROR);
+            $byId = array_column($islands, null, 'id');
+            $island = $byId[input($_GET, 'pulau')] ?? $byId['jawa'];
+            break;
+        case 'masuk':
+        case 'daftar':
+            $pending = ($_SESSION['after_login'] ?? '') === 'ringkasan' ? ($_SESSION['draft'] ?? null) : null;
+            $pendingRoom = $pending ? roomById($db, $pending['room_type_id']) : null;
+            break;
+        case 'ringkasan':
+            $draft = $_SESSION['draft'] ?? null;
+            $room = $draft ? roomById($db, $draft['room_type_id']) : null;
+            if (!$room) {
+                redirect('hotel');
+            }
+            $cost = quote($room, $draft);
+            $ranges = occupiedRanges($db, [$room['id']], $draft);
+            $canBook = !stayError($draft) && freeUnits($room, $draft, $ranges[$room['id']] ?? []) > 0;
+            break;
+        case 'pesanan':
+            $bookings = customerBookings($db, (int) $user['id']);
+            break;
+        case 'pesanan-detail':
+        case 'konfirmasi':
+        case 'reservasi':
+            $booking = bookingByCode($db, $code, $page === 'reservasi' ? null : (int) $user['id']);
+            if (!$booking) {
+                http_response_code(404);
+                $page = 'error';
+                $message = 'Reservasi tidak ditemukan.';
+            }
+            break;
+        case 'admin':
+            $filters = ['q' => mb_substr(trim(input($_GET, 'q')), 0, 120), 'date' => input($_GET, 'date'), 'status' => input($_GET, 'status')];
+            $filters['date'] = dateValue($filters['date']) ? $filters['date'] : '';
+            $filters['status'] = in_array($filters['status'], BOOKING_STATUSES, true) ? $filters['status'] : '';
+            $bookings = adminBookings($db, $filters);
+            $stats = reservationCounts($db);
+            break;
+        case 'keluar':
+            redirect('beranda');
+    }
+} catch (PDOException $exception) {
+    error_log($exception->getMessage());
+    http_response_code(503);
+    $page = 'error';
+    $message = 'Database Travelink belum bisa diakses. Jalankan MySQL di XAMPP dan siapkan database proyek.';
+}
+
+require __DIR__ . '/../app/views/layout.php';

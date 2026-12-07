@@ -1,0 +1,131 @@
+[
+  {
+    "id": "pt",
+    "name": "Hotel Pesisir Tunjungan",
+    "city": "Surabaya",
+    "area": "Tunjungan",
+    "stars": 5,
+    "amenities": [
+      "Wi‑Fi",
+      "Sarapan",
+      "Kolam renang",
+      "Parkir",
+      "Lima menit ke Tunjungan Plaza"
+    ],
+    "photo": 0,
+    "description": "Hotel di kawasan Tunjungan dengan kolam renang dan akses mudah ke pusat perbelanjaan.",
+    "rooms": [
+      {
+        "id": 0,
+        "name": "Deluxe King",
+        "guests": 2,
+        "rate": 650000,
+        "units": 3
+      },
+      {
+        "id": 1,
+        "name": "Superior Twin",
+        "guests": 2,
+        "rate": 520000,
+        "units": 4
+      },
+      {
+        "id": 2,
+        "name": "Suite Tunjungan",
+        "guests": 3,
+        "rate": 1150000,
+        "units": 0
+      }
+    ]
+  },
+  {
+    "id": "rk",
+    "name": "Rumah Kertajaya",
+    "city": "Surabaya",
+    "area": "Gubeng",
+    "stars": 3,
+    "amenities": [
+      "Wi‑Fi",
+      "Taman dalam",
+      "Sewa sepeda"
+    ],
+    "photo": 1,
+    "description": "Penginapan dengan taman dalam di Gubeng, cocok untuk beristirahat setelah menjelajahi kota.",
+    "rooms": [
+      {
+        "id": 0,
+        "name": "Kamar Taman",
+        "guests": 2,
+        "rate": 480000,
+        "units": 2
+      },
+      {
+        "id": 1,
+        "name": "Family Loft",
+        "guests": 4,
+        "rate": 890000,
+        "units": 1
+      }
+    ]
+  },
+  {
+    "id": "wd",
+    "name": "Wisma Darmo Hijau",
+    "city": "Surabaya",
+    "area": "Darmo",
+    "stars": 4,
+    "amenities": [
+      "Wi‑Fi",
+      "Sarapan",
+      "Lounge baca"
+    ],
+    "photo": 2,
+    "description": "Penginapan di Darmo dengan lounge baca dan suasana yang tenang.",
+    "rooms": [
+      {
+        "id": 0,
+        "name": "Classic Queen",
+        "guests": 2,
+        "rate": 560000,
+        "units": 2
+      },
+      {
+        "id": 1,
+        "name": "Studio Teras",
+        "guests": 2,
+        "rate": 720000,
+        "units": 2
+      }
+    ]
+  },
+  {
+    "id": "gk",
+    "name": "Griya Kenjeran",
+    "city": "Surabaya",
+    "area": "Kenjeran",
+    "stars": 2,
+    "amenities": [
+      "Wi‑Fi",
+      "Pemandangan laut",
+      "Parkir"
+    ],
+    "photo": 3,
+    "description": "Penginapan di Kenjeran dengan pemandangan pesisir Surabaya.",
+    "rooms": [
+      {
+        "id": 0,
+        "name": "Sea View Double",
+        "guests": 2,
+        "rate": 600000,
+        "units": 0
+      },
+      {
+        "id": 1,
+        "name": "Standard Twin",
+        "guests": 2,
+        "rate": 430000,
+        "units": 0
+      }
+    ]
+  }
+]
