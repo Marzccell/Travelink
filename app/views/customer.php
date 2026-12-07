@@ -57,10 +57,10 @@
                 <form class="stack" method="post" action="<?= h(url('ringkasan')) ?>">
                     <?= csrfField() ?>
                     <input type="hidden" name="draft_key" value="<?= h($draft['key']) ?>">
-                    <div class="field"><label for="arrival">Jam kedatangan</label><select id="arrival" name="arrival">
+                    <div class="field"><label for="arrival">Jam kedatangan (waktu setempat)</label><select id="arrival" name="arrival">
                         <option value="">Belum ditentukan</option>
                         <?php foreach (arrivalTimes() as $time): ?>
-                            <option value="<?= h($time) ?>"<?= $draft['arrival'] === $time ? ' selected' : '' ?>><?= h($time) ?> WIB</option>
+                            <option value="<?= h($time) ?>"<?= $draft['arrival'] === $time ? ' selected' : '' ?>><?= h($time) ?></option>
                         <?php endforeach; ?>
                     </select></div>
                     <div class="field"><label for="discount">Diskon</label><select id="discount" name="discount_code">
@@ -111,7 +111,7 @@
             </div>
         <?php else: ?>
             <div class="empty"><h2>Belum ada reservasi</h2><p class="muted">Pesanan yang kamu konfirmasi akan muncul di sini.</p>
-                <a class="btn" href="<?= h(url('hotel')) ?>">Cari hotel</a>
+                <a class="btn" href="<?= h(destinationUrl()) ?>">Jelajahi Destinasi</a>
             </div>
         <?php endif; ?>
     </section>

@@ -1,7 +1,7 @@
 "use strict";
 
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const revealItems = "[data-reveal], .home-section .card, .guide-items > div, .stats > .stat";
+const revealItems = "[data-reveal], .guide-items > div, .stats > .stat";
 const reveal = "IntersectionObserver" in window && "animate" in Element.prototype
   ? new IntersectionObserver(entries => {
       const visible = entries.filter(entry => entry.isIntersecting);
@@ -30,8 +30,47 @@ if (destinations && "fetch" in window && "AbortController" in window) {
   let pending = null;
   let renderedQuery = window.location.search;
   const controls = [...destinations.querySelectorAll("[data-island-link]")];
+  const map = destinations.querySelector(".atlas-map");
+  const world = map.querySelector(".atlas-world");
+  const mapIslands = [...world.querySelectorAll(".atlas-island")];
 
-  async function showIsland(address, scroll) {
+  function focusIsland(island) {
+    controls.forEach(control => {
+      if (control.dataset.islandLink === island) control.setAttribute("aria-current", "true");
+      else control.removeAttribute("aria-current");
+    });
+
+    const selected = mapIslands.find(link => link.dataset.islandLink === island);
+    map.classList.toggle("atlas-zoomed", Boolean(selected));
+    mapIslands.forEach(link => {
+      if (selected && link !== selected) {
+        link.setAttribute("tabindex", "-1");
+        link.setAttribute("aria-hidden", "true");
+      } else {
+        link.removeAttribute("tabindex");
+        link.removeAttribute("aria-hidden");
+      }
+    });
+
+    let camera = "";
+    if (selected) {
+      const bounds = selected.querySelector(".atlas-land").getBBox();
+      const { width, height } = map.viewBox.baseVal;
+      if (bounds.width && bounds.height) {
+        const scale = Math.min(3.65, width * .82 / bounds.width, height * .82 / bounds.height);
+        const x = width / 2 - (bounds.x + bounds.width / 2) * scale;
+        const y = height / 2 - (bounds.y + bounds.height / 2) * scale;
+        camera = `translate(${x}px, ${y}px) scale(${scale})`;
+      }
+    }
+    world.style.transform = camera;
+  }
+
+  focusIsland(destinations.querySelector("#jelajah-pulau").dataset.selectedIsland);
+  world.getBoundingClientRect();
+  world.classList.add("atlas-world-ready");
+
+  async function showDestination(address, navigate) {
     pending?.abort();
     const request = new AbortController();
     pending = request;
@@ -43,22 +82,24 @@ if (destinations && "fetch" in window && "AbortController" in window) {
       const markup = new DOMParser().parseFromString(await response.text(), "text/html");
       if (request.signal.aborted) return;
       const nextExplorer = markup.querySelector("#jelajah-pulau");
-      const selected = nextExplorer?.querySelector("[data-selected-island]")?.dataset.selectedIsland;
-      if (!selected) throw new Error("Daftar provinsi tidak tersedia.");
+      const selected = nextExplorer?.dataset.selectedIsland;
+      if (selected === undefined) throw new Error("Halaman destinasi tidak tersedia.");
 
-      controls.forEach(control => {
-        if (control.dataset.islandLink === selected) control.setAttribute("aria-current", "true");
-        else control.removeAttribute("aria-current");
-      });
+      focusIsland(selected);
       explorer.querySelectorAll(revealItems).forEach(element => reveal?.unobserve(element));
       explorer.replaceWith(nextExplorer);
       observeEntrances(nextExplorer);
       renderedQuery = address.search;
 
-      if (scroll) {
+      if (navigate) {
         if (address.href !== window.location.href) history.pushState(null, "", address);
-        nextExplorer.focus({ preventScroll: true });
-        nextExplorer.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "start" });
+        if (!motion.matches && world.getAnimations) {
+          await Promise.allSettled(world.getAnimations().map(animation => animation.finished));
+        }
+        if (request.signal.aborted) return;
+        const target = selected ? nextExplorer : destinations.querySelector("#atlas-title");
+        target.focus({ preventScroll: true });
+        (selected ? nextExplorer : destinations).scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "start" });
       }
     } catch {
       if (!request.signal.aborted) window.location.assign(address);
@@ -71,13 +112,14 @@ if (destinations && "fetch" in window && "AbortController" in window) {
   }
 
   destinations.addEventListener("click", event => {
-    const link = event.target.closest("[data-island-link]");
+    const link = event.target.closest("[data-destination-link]");
     if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    showIsland(new URL(link.getAttribute("href"), window.location.href), true);
+    showDestination(new URL(link.getAttribute("href"), window.location.href), true);
   });
 
   window.addEventListener("popstate", () => {
-    if (window.location.search !== renderedQuery) showIsland(new URL(window.location.href), false);
+    pending?.abort();
+    if (window.location.search !== renderedQuery) showDestination(new URL(window.location.href), false);
   });
 }

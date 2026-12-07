@@ -136,7 +136,7 @@ function checkoutAction(PDO $db, array $user): string
     $room = roomById($db, $draft['room_type_id']);
     if (!$room) {
         unset($_SESSION['draft']);
-        redirect('hotel');
+        redirect('destinasi');
     }
     if ($intent === 'update') {
         $arrival = input($_POST, 'arrival');

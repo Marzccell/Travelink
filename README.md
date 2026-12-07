@@ -1,6 +1,6 @@
 # Travelink
 
-Prototipe reservasi hotel Surabaya untuk UAS Teknologi Web. PHP native merender halaman dan memproses formulir. MariaDB menyimpan akun, hotel, tipe kamar, dan reservasi.
+Prototipe reservasi hotel di Indonesia untuk UAS Teknologi Web. PHP native merender halaman dan memproses formulir. MariaDB menyimpan akun, hotel, tipe kamar, dan reservasi.
 
 ## Menjalankan di XAMPP
 
@@ -15,7 +15,7 @@ php -S 127.0.0.1:8000 -t public
 
 Buka [Travelink](http://127.0.0.1:8000/). Jika perintah `php` belum tersedia, gunakan `C:/xampp/php/php.exe` pada kedua perintah. Untuk Apache, arahkan document root ke folder `public`.
 
-Setup memakai database `travelink_uas` di `127.0.0.1:3306`, dengan akun lokal XAMPP `root` dan kata sandi kosong. Atur `TRAVELINK_DB_HOST`, `TRAVELINK_DB_PORT`, `TRAVELINK_DB_NAME`, `TRAVELINK_DB_USER`, dan `TRAVELINK_DB_PASSWORD` sesuai instalasi. Setup dapat dijalankan ulang dan mempertahankan data yang sudah ada.
+Setup memakai database `travelink_uas` di `127.0.0.1:3306`, dengan akun lokal XAMPP `root` dan kata sandi kosong. Atur `TRAVELINK_DB_HOST`, `TRAVELINK_DB_PORT`, `TRAVELINK_DB_NAME`, `TRAVELINK_DB_USER`, dan `TRAVELINK_DB_PASSWORD` sesuai instalasi. Jalankan ulang `php database/install.php` pada instalasi lama untuk menambahkan hotel demo ke setiap kota di daftar Destinasi yang belum punya hotel. Setup mempertahankan data yang sudah ada.
 
 ## Mencoba reservasi
 
@@ -24,7 +24,7 @@ Setup memakai database `travelink_uas` di `127.0.0.1:3306`, dengan akun lokal XA
 | Customer | `rania@contoh.id` | `demo123` |
 | Admin | `admin@travelink.id` | `admin123` |
 
-Mulai sebagai tamu dan pilih kamar di **Cari Hotel**. Masuk sebagai customer, periksa ringkasan, lalu konfirmasi. Kode yang sama muncul di **Pesanan Saya** dan dashboard admin. Admin dapat membatalkan reservasi sebelum check-in atau menandainya selesai mulai tanggal check-out.
+Mulai dari **Beranda → Destinasi → Pulau → Provinsi → Kota**, lalu pilih kamar dari daftar hotel kota. Masuk sebagai customer, periksa ringkasan, lalu konfirmasi. Kode yang sama muncul di **Pesanan Saya** dan dashboard admin. Admin dapat membatalkan reservasi sebelum check-in atau menandainya selesai mulai tanggal check-out.
 
 Tarif diambil dari database dan dihitung ulang saat konfirmasi. PHP memeriksa stok per malam di dalam transaksi MariaDB dan menyimpan tarif serta total bersama reservasi. Gunakan data contoh saat demo.
 

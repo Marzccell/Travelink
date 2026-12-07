@@ -23,7 +23,7 @@ $_SESSION['_token'] ??= bin2hex(random_bytes(32));
 header('Content-Type: text/html; charset=utf-8');
 
 $titles = [
-    'beranda' => 'Hotel di Surabaya', 'hotel' => 'Cari Hotel', 'detail' => 'Detail Hotel', 'destinasi' => 'Destinasi',
+    'beranda' => 'Jelajahi Nusantara', 'hotel' => 'Daftar Hotel', 'detail' => 'Detail Hotel', 'destinasi' => 'Destinasi',
     'masuk' => 'Masuk', 'daftar' => 'Daftar', 'ringkasan' => 'Ringkasan Pesanan', 'pesanan' => 'Pesanan Saya',
     'pesanan-detail' => 'Detail Pesanan', 'konfirmasi' => 'Konfirmasi', 'admin' => 'Dashboard Admin',
     'reservasi' => 'Detail Reservasi', 'error' => 'Travelink',
@@ -103,11 +103,12 @@ try {
 
     [$stay, $searchError] = selectStay();
     switch ($page) {
-        case 'beranda':
-            $hotels = array_slice(catalog($db, CITY), 0, 3);
-            break;
         case 'hotel':
-            $city = mb_substr(trim(input($_GET, 'city', CITY)), 0, 64) ?: CITY;
+            $city = mb_substr(trim(input($_GET, 'city')), 0, 64);
+            if ($city === '') {
+                redirect('destinasi');
+            }
+            $cityDestination = cityDestinations()[$city] ?? [];
             $stars = input($_GET, 'stars');
             if (!in_array($stars, ['1', '2', '3', '4', '5'], true)) {
                 $stars = '';
@@ -132,9 +133,11 @@ try {
             $gallery = input($_GET, 'foto') === '2' ? 2 : 1;
             break;
         case 'destinasi':
-            $islands = json_decode(file_get_contents(__DIR__ . '/../app/destinations.json'), true, 512, JSON_THROW_ON_ERROR);
+            $islands = destinationIslands();
             $byId = array_column($islands, null, 'id');
-            $island = $byId[input($_GET, 'pulau')] ?? $byId['jawa'];
+            $island = $byId[input($_GET, 'pulau')] ?? null;
+            $provinces = array_column($island['provinces'] ?? [], null, 'name');
+            $province = $provinces[input($_GET, 'provinsi')] ?? null;
             break;
         case 'masuk':
         case 'daftar':
@@ -145,7 +148,7 @@ try {
             $draft = $_SESSION['draft'] ?? null;
             $room = $draft ? roomById($db, $draft['room_type_id']) : null;
             if (!$room) {
-                redirect('hotel');
+                redirect('destinasi');
             }
             $cost = quote($room, $draft);
             $ranges = occupiedRanges($db, [$room['id']], $draft);

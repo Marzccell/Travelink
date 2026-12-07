@@ -101,6 +101,7 @@ function hotelCard(array $hotel, ?array $stay = null): void
             </div>
             <h3><?= h($hotel['name']) ?></h3><p class="muted small"><?= h($caption) ?></p>
             <div class="card-rate">
+                <?php if (str_starts_with($hotel['slug'], 'demo-')): ?><span class="tag">Hotel demo</span><?php endif; ?>
                 <?php if ($rates): ?><span class="small muted">Mulai <strong><?= rupiah(min($rates)) ?></strong> / malam</span><?php endif; ?>
                 <?php if ($stay !== null && !$available): ?><span class="tag cancelled">Kamar tidak tersedia</span><?php endif; ?>
             </div>
@@ -138,7 +139,7 @@ function bookingInfo(array $booking): void
         summaryRow('Tamu', $booking['guests'] . ' tamu');
         summaryRow($nights . ' malam × ' . rupiah($booking['nightly_rate']), rupiah($nights * $booking['nightly_rate']));
         if ($booking['arrival']) {
-            summaryRow('Jam kedatangan', substr($booking['arrival'], 0, 5) . ' WIB');
+            summaryRow('Jam kedatangan', substr($booking['arrival'], 0, 5) . ' waktu setempat');
         }
         if ($booking['discount'] > 0) {
             summaryRow('Diskon ' . $booking['discount_code'], '−' . rupiah($booking['discount']));

@@ -6,7 +6,7 @@ $adminPage = in_array($page, ['admin', 'reservasi'], true);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Cari dan pesan hotel di Surabaya melalui prototipe Travelink.">
+    <meta name="description" content="Jelajahi destinasi Indonesia dan coba reservasi hotel melalui Travelink.">
     <meta name="theme-color" content="#163b32">
     <title>Travelink — <?= h($titles[$page]) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,8 +25,7 @@ $adminPage = in_array($page, ['admin', 'reservasi'], true);
             <?php else: ?>
                 <?php
                 navLink('beranda', 'Beranda', $page === 'beranda');
-                navLink('hotel', 'Cari Hotel', in_array($page, ['hotel', 'detail', 'ringkasan'], true));
-                navLink('destinasi', 'Destinasi', $page === 'destinasi');
+                navLink('destinasi', 'Destinasi', in_array($page, ['destinasi', 'hotel', 'detail', 'ringkasan'], true));
                 if (($user['role'] ?? null) === 'admin') {
                     navLink('admin', 'Dashboard Admin', false);
                 } else {

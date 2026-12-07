@@ -3,30 +3,24 @@
         <section class="hero">
             <img src="assets/surabaya-hotel.jpg" alt="" fetchpriority="high">
             <div class="hero-copy">
-                <div class="eyebrow"><?= icon('pin') ?> Surabaya, Jawa Timur</div>
+                <div class="eyebrow"><?= icon('pin') ?> Indonesia</div>
                 <h1>Temukan tempat <em>untuk singgah.</em></h1>
-                <p>Pilih hotel di Surabaya, bandingkan tipe kamar, dan bayar saat tiba di hotel.</p>
+                <p>Pilih kota tujuanmu, bandingkan tipe kamar, dan bayar saat tiba di hotel.</p>
+                <a class="btn hero-action" href="<?= h(destinationUrl()) ?>">Jelajahi Destinasi</a>
             </div>
         </section>
-        <div class="hero-search"><?php searchForm('hotel', CITY, $stay); ?></div>
     </div>
-    <section class="wrap home-section" aria-labelledby="featured-title">
-        <div class="section-heading">
-            <div><h2 id="featured-title">Pilihan menginap di Surabaya</h2><p class="muted">Dari Tunjungan hingga kawasan Darmo.</p></div>
-            <a class="underlink" href="<?= h(url('hotel')) ?>">Lihat semua hotel</a>
-        </div>
-        <div class="grid"><?php foreach ($hotels as $hotel) { hotelCard($hotel); } ?></div>
-    </section>
     <section class="home-guide" aria-labelledby="guide-title"><div class="wrap">
         <h2 id="guide-title">Cara memesan kamar</h2>
         <div class="guide-items">
-            <div><?= icon('search') ?><h3>Cari tanggal</h3><p class="small muted">Lihat tarif dan kamar yang tersedia untuk tanggal menginapmu.</p></div>
+            <div><?= icon('pin') ?><h3>Pilih kota</h3><p class="small muted">Jelajahi pulau dan provinsi, lalu cari kamar sesuai tanggal menginapmu.</p></div>
             <div><?= icon('bed') ?><h3>Pilih tipe kamar</h3><p class="small muted">Pilih kamar, masuk, lalu periksa kembali rincian pesanan.</p></div>
             <div><?= icon('card') ?><h3>Bayar di hotel</h3><p class="small muted">Tunjukkan kode reservasi saat check-in.</p></div>
         </div>
     </div></section>
 <?php elseif ($page === 'hotel'): ?>
     <section class="wrap page">
+        <a class="crumb" href="<?= h(destinationUrl($cityDestination)) ?>"><?= h(isset($cityDestination['provinsi']) ? 'Kembali ke ' . $cityDestination['provinsi'] : 'Kembali ke Destinasi') ?></a>
         <div class="intro"><div class="eyebrow"><?= icon('pin') ?> <?= h($city) ?></div><h1>Hotel di <?= h($city) ?></h1></div>
         <?php searchForm('hotel', $city, $stay, $searchError, '', $stars); ?>
         <div class="results-toolbar">
@@ -52,8 +46,8 @@
                     <p class="muted">Coba tampilkan hotel dari semua kategori bintang.</p>
                     <a class="btn outline" href="<?= h(url('hotel', ['city' => $city] + $stay)) ?>">Tampilkan semua</a>
                 <?php else: ?>
-                    <p class="muted">Katalog pemesanan Travelink saat ini tersedia di Surabaya.</p>
-                    <a class="btn outline" href="<?= h(url('hotel', ['city' => CITY] + $stay)) ?>">Lihat hotel di Surabaya</a>
+                    <p class="muted">Pilih kota lain dari halaman Destinasi.</p>
+                    <a class="btn outline" href="<?= h(destinationUrl()) ?>">Pilih destinasi</a>
                 <?php endif; ?>
             </div>
         <?php endif; ?>

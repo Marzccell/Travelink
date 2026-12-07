@@ -9,6 +9,43 @@ if (PHP_SAPI !== 'cli') {
 require __DIR__ . '/../app/support.php';
 require __DIR__ . '/../app/database.php';
 
+function installHotel(PDO $db, array $hotel): void
+{
+    query($db, 'INSERT INTO hotels (slug, name, city, area, stars, description, amenities, photo)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)', [
+        $hotel['id'], $hotel['name'], $hotel['city'], $hotel['area'], $hotel['stars'],
+        $hotel['description'], json_encode($hotel['amenities'], JSON_THROW_ON_ERROR), $hotel['photo'],
+    ]);
+    $hotelId = (int) $db->lastInsertId();
+    foreach ($hotel['rooms'] as $room) {
+        query($db, 'INSERT INTO room_types (hotel_id, name, capacity, nightly_rate, inventory)
+            VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id', [
+            $hotelId, $room['name'], $room['guests'], $room['rate'], $room['units'],
+        ]);
+    }
+}
+
+function destinationDemoHotel(string $city): array
+{
+    $hash = hash('sha256', $city);
+    $variant = hexdec(substr($hash, 0, 4));
+    $rate = 300000 + ($variant % 7) * 25000;
+    return [
+        'id' => 'demo-' . substr($hash, 0, 16),
+        'name' => 'Hotel Singgah ' . $city,
+        'city' => $city,
+        'area' => 'Pusat kota',
+        'stars' => 3,
+        'description' => 'Hotel contoh di ' . $city . ' untuk simulasi reservasi Travelink.',
+        'amenities' => ['Wi-Fi', 'Sarapan', 'Resepsionis'],
+        'photo' => $variant % 4,
+        'rooms' => [
+            ['name' => 'Kamar Standar', 'guests' => 2, 'rate' => $rate, 'units' => 3],
+            ['name' => 'Kamar Keluarga', 'guests' => 4, 'rate' => $rate + 125000, 'units' => 2],
+        ],
+    ];
+}
+
 try {
     $db = connect(false);
     $database = databaseName();
@@ -23,17 +60,12 @@ try {
     $catalog = json_decode(file_get_contents(__DIR__ . '/catalog.json'), true, 512, JSON_THROW_ON_ERROR);
     $db->beginTransaction();
     foreach ($catalog as $hotel) {
-        query($db, 'INSERT INTO hotels (slug, name, city, area, stars, description, amenities, photo)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)', [
-            $hotel['id'], $hotel['name'], $hotel['city'], $hotel['area'], $hotel['stars'],
-            $hotel['description'], json_encode($hotel['amenities'], JSON_THROW_ON_ERROR), $hotel['photo'],
-        ]);
-        $hotelId = (int) $db->lastInsertId();
-        foreach ($hotel['rooms'] as $room) {
-            query($db, 'INSERT INTO room_types (hotel_id, name, capacity, nightly_rate, inventory)
-                VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id', [
-                $hotelId, $room['name'], $room['guests'], $room['rate'], $room['units'],
-            ]);
+        installHotel($db, $hotel);
+    }
+    $existingCities = array_fill_keys(array_map('mb_strtolower', $db->query('SELECT DISTINCT city FROM hotels')->fetchAll(PDO::FETCH_COLUMN)), true);
+    foreach (array_keys(cityDestinations()) as $city) {
+        if (!isset($existingCities[mb_strtolower($city)])) {
+            installHotel($db, destinationDemoHotel($city));
         }
     }
 

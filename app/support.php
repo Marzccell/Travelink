@@ -1,9 +1,10 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/geography.php';
+
 date_default_timezone_set('Asia/Jakarta');
 
-const CITY = 'Surabaya';
 const CONFIRMED = 'Terkonfirmasi';
 const COMPLETED = 'Selesai';
 const CANCELLED = 'Dibatalkan';
@@ -22,6 +23,11 @@ function h(string|int $value): string
 function url(string $page, array $parameters = []): string
 {
     return '?' . http_build_query(['page' => $page] + $parameters, '', '&', PHP_QUERY_RFC3986);
+}
+
+function destinationUrl(array $selection = []): string
+{
+    return url('destinasi', $selection) . ($selection ? '#jelajah-pulau' : '');
 }
 
 function redirect(string $page, array $parameters = []): never
@@ -93,7 +99,7 @@ function stayError(array $stay): ?string
 function discountsFor(array $room, array $stay): array
 {
     $discounts = ['HEMAT10' => 'HEMAT10 · Potongan 10%'];
-    if ($room['city'] === CITY) {
+    if ((cityDestinations()[$room['city']]['pulau'] ?? null) === 'jawa') {
         $discounts['JAWA15'] = 'JAWA15 · Potongan 15% di Jawa';
     }
     if (nightCount($stay['check_in'], $stay['check_out']) >= 3) {
