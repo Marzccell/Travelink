@@ -138,6 +138,10 @@ function checkoutAction(PDO $db, array $user): string
         unset($_SESSION['draft']);
         redirect('destinasi');
     }
+    if ($intent === 'discard') {
+        unset($_SESSION['draft']);
+        redirect('detail', ['id' => $room['slug']]);
+    }
     if ($intent === 'update') {
         $arrival = input($_POST, 'arrival');
         $discount = input($_POST, 'discount_code');

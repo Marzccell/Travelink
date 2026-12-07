@@ -1,37 +1,34 @@
 <?php
-function destinationLandscape(array $palette, string $name): void
-{
-    [$sky, $sun, $ridge, $hill, $water] = $palette;
-    $seed = crc32($name);
-    $sunX = 73 + $seed % 24;
-    $peak = 22 + ($seed >> 6) % 15;
-    $shore = 48 + ($seed >> 13) % 9;
-    ?>
-    <svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-        <rect width="120" height="72" fill="<?= h($sky) ?>"/>
-        <circle cx="<?= $sunX ?>" cy="15" r="7" fill="<?= h($sun) ?>"/>
-        <path d="M0 49L25 <?= $peak ?>L46 40L71 <?= $peak + 6 ?>L120 53V72H0Z" fill="<?= h($ridge) ?>"/>
-        <path d="M0 66L27 <?= $shore ?>L54 57L86 <?= $shore - 6 ?>L120 56V72H0Z" fill="<?= h($hill) ?>"/>
-        <path d="M0 62H120V72H0Z" fill="<?= h($water) ?>"/>
-        <path d="M0 65H120M19 68H72" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>
-    </svg>
-    <?php
-}
-
 $islandId = $island['id'] ?? '';
 $islandSelection = ['pulau' => $islandId];
 ?>
 <div class="wrap destinations" id="peta-nusantara" data-destinations>
+    <nav class="destination-bar" data-destination-bar aria-label="<?= e('Jalur destinasi') ?>"<?= $island ? '' : ' hidden' ?>>
+        <?php if ($island): ?>
+            <a class="btn outline destination-back" href="<?= h(destinationUrl($province ? $islandSelection : [])) ?>" data-destination-link>
+                <?= icon('back') ?> <?= e($province ? 'Kembali ke provinsi' : 'Kembali ke peta') ?>
+            </a>
+            <ol class="breadcrumbs">
+                <li><a href="<?= h(destinationUrl()) ?>" data-destination-link><?= e('Destinasi') ?></a></li>
+                <?php if ($province): ?>
+                    <li><a href="<?= h(destinationUrl($islandSelection)) ?>" data-destination-link><?= h($island['name']) ?></a></li>
+                    <li aria-current="page"><?= h($province['name']) ?></li>
+                <?php else: ?>
+                    <li aria-current="page"><?= h($island['name']) ?></li>
+                <?php endif; ?>
+            </ol>
+        <?php endif; ?>
+    </nav>
     <section class="atlas" aria-labelledby="atlas-title">
         <div class="atlas-header">
             <div>
-                <p class="eyebrow"><?= icon('pin') ?> Destinasi</p>
-                <h1 id="atlas-title" tabindex="-1">Jelajahi <em>Nusantara.</em></h1>
+                <p class="eyebrow"><?= icon('pin') ?> <?= e('Destinasi') ?></p>
+                <h1 id="atlas-title" tabindex="-1"><?= e('Jelajahi') ?> <em><?= e('Nusantara.') ?></em></h1>
             </div>
-            <p class="atlas-intro">Pilih pulau di peta, lalu buka provinsi dan kota tujuanmu.</p>
+            <p class="atlas-intro"><?= e('Pilih pulau di peta, lalu buka provinsi dan kota tujuanmu.') ?></p>
         </div>
         <div class="atlas-art">
-            <svg class="atlas-map" viewBox="0 0 1024 374" role="group" aria-label="Peta interaktif Indonesia. Pilih pulau untuk membuka daftar provinsi.">
+            <svg class="atlas-map" viewBox="0 0 1024 374" role="group" aria-label="<?= e('Peta interaktif Indonesia. Pilih pulau untuk membuka daftar provinsi.') ?>">
                 <defs>
                     <pattern id="atlas-grid" width="46" height="46" patternUnits="userSpaceOnUse">
                         <path d="M46 0H0V46" class="atlas-grid-line" fill="none"/>
@@ -72,8 +69,8 @@ $islandSelection = ['pulau' => $islandId];
                 </g>
             </svg>
         </div>
-        <nav class="island-nav" aria-label="Pilih pulau">
-            <a href="<?= h(destinationUrl()) ?>" data-destination-link data-island-link="" <?= $island === null ? 'aria-current="true"' : '' ?>>Semua pulau</a>
+        <nav class="island-nav" aria-label="<?= e('Pilih pulau') ?>">
+            <a href="<?= h(destinationUrl()) ?>" data-destination-link data-island-link="" <?= $island === null ? 'aria-current="true"' : '' ?>><?= e('Semua pulau') ?></a>
             <?php foreach ($islands as $item): ?>
                 <a href="<?= h(destinationUrl(['pulau' => $item['id']])) ?>" data-destination-link data-island-link="<?= h($item['id']) ?>"
                     <?= $item['id'] === $islandId ? 'aria-current="true"' : '' ?>><?= h($item['name']) ?></a>
@@ -89,25 +86,20 @@ $islandSelection = ['pulau' => $islandId];
         ?>
         <div class="island-overview" data-reveal>
             <div class="island-overview-top">
-                <p class="eyebrow"><?= $province ? 'Provinsi' : 'Pulau' ?></p>
-                <?php if ($province): ?>
-                    <a class="underlink" href="<?= h(destinationUrl($islandSelection)) ?>" data-destination-link>Kembali ke provinsi</a>
-                <?php else: ?>
-                    <a class="underlink" href="<?= h(destinationUrl()) ?>" data-destination-link>Ke peta Nusantara</a>
-                <?php endif; ?>
+                <p class="eyebrow"><?= e($province ? 'Provinsi' : 'Pulau') ?></p>
             </div>
             <h2 id="explorer-title"><?= h($title) ?></h2>
             <?php if ($province): ?>
-                <p class="island-count"><?= count($province['cities']) ?> kota</p>
+                <p class="island-count"><?= h(quantity(count($province['cities']), 'kota', 'city', 'cities')) ?></p>
             <?php else: ?>
-                <p class="muted"><?= h($island['description']) ?></p>
-                <p class="island-count"><?= count($island['provinces']) ?> provinsi <span aria-hidden="true">·</span> <?= $cityCount ?> kota</p>
+                <p class="muted"><?= e($island['description']) ?></p>
+                <p class="island-count"><?= h(quantity(count($island['provinces']), 'provinsi', 'province', 'provinces')) ?> <span aria-hidden="true">·</span> <?= h(quantity($cityCount, 'kota', 'city', 'cities')) ?></p>
             <?php endif; ?>
             <div class="island-art"><?php destinationLandscape($island['palette'], $title); ?></div>
         </div>
         <div class="destination-choices">
             <?php if ($province): ?>
-                <h3>Pilih kota</h3>
+                <h3><?= e('Pilih kota') ?></h3>
                 <ul class="city-list">
                     <?php foreach ($province['cities'] as $index => $city): ?>
                         <li data-reveal style="--motion-order: <?= min($index, 5) ?>">
@@ -116,14 +108,14 @@ $islandSelection = ['pulau' => $islandId];
                     <?php endforeach; ?>
                 </ul>
             <?php else: ?>
-                <h3>Pilih provinsi</h3>
+                <h3><?= e('Pilih provinsi') ?></h3>
                 <ul class="province-list">
                     <?php foreach ($island['provinces'] as $index => $region): ?>
                         <li data-reveal style="--motion-order: <?= min($index, 5) ?>">
                             <a class="province" href="<?= h(destinationUrl($islandSelection + ['provinsi' => $region['name']])) ?>" data-destination-link>
                                 <span class="province-thumb"><?php destinationLandscape($island['palette'], $region['name']); ?></span>
                                 <strong><?= h($region['name']) ?></strong>
-                                <span class="province-meta"><?= count($region['cities']) ?> kota</span>
+                                <span class="province-meta"><?= h(quantity(count($region['cities']), 'kota', 'city', 'cities')) ?></span>
                             </a>
                         </li>
                     <?php endforeach; ?>

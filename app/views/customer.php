@@ -2,10 +2,10 @@
     <?php $register = $page === 'daftar'; ?>
     <section class="wrap page auth-layout">
         <div class="panel">
-            <h1><?= $register ? 'Daftar' : 'Masuk' ?></h1>
+            <h1><?= e($register ? 'Daftar' : 'Masuk') ?></h1>
             <?php if ($pending && $pendingRoom): ?>
-                <div class="booking-note"><strong>Pilihan kamarmu tersimpan</strong>
-                    <div class="small"><?= h($pendingRoom['name']) ?> · <?= h($pendingRoom['hotel_name']) ?><br>
+                <div class="booking-note"><strong><?= e('Pilihan kamarmu tersimpan') ?></strong>
+                    <div class="small"><?= e($pendingRoom['name']) ?> · <?= h($pendingRoom['hotel_name']) ?><br>
                         <?= dateText($pending['check_in']) ?> – <?= dateText($pending['check_out']) ?>
                     </div>
                 </div>
@@ -13,7 +13,7 @@
             <form class="stack" method="post" action="<?= h(url($page)) ?>">
                 <?= csrfField() ?>
                 <?php if ($register): ?>
-                    <div class="field"><label for="name">Nama lengkap</label>
+                    <div class="field"><label for="name"><?= e('Nama lengkap') ?></label>
                         <input id="name" name="name" autocomplete="name" maxlength="80" value="<?= h(input($_POST, 'name')) ?>" required>
                     </div>
                 <?php endif; ?>
@@ -21,18 +21,18 @@
                     <input id="email" name="email" type="email" autocomplete="email" maxlength="160"
                         value="<?= h(input($_POST, 'email', input($_GET, 'email'))) ?>" required>
                 </div>
-                <div class="field"><label for="password">Kata sandi</label>
+                <div class="field"><label for="password"><?= e('Kata sandi') ?></label>
                     <input id="password" name="password" type="password" autocomplete="<?= $register ? 'new-password' : 'current-password' ?>" minlength="6" required>
                 </div>
-                <?php if ($error): ?><p class="error" role="alert"><?= h($error) ?></p><?php endif; ?>
-                <button class="btn" type="submit"><?= $register ? 'Buat akun' : 'Masuk' ?></button>
+                <?php if ($error): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif; ?>
+                <button class="btn" type="submit"><?= e($register ? 'Buat akun' : 'Masuk') ?></button>
             </form>
-            <p><?php if ($register): ?>Sudah punya akun? <a class="underlink" href="<?= h(url('masuk')) ?>">Masuk</a>
-                <?php else: ?>Belum punya akun? <a class="underlink" href="<?= h(url('daftar')) ?>">Daftar</a><?php endif; ?>
+            <p><?php if ($register): ?><?= e('Sudah punya akun?') ?> <a class="underlink" href="<?= h(url('masuk')) ?>"><?= e('Masuk') ?></a>
+                <?php else: ?><?= e('Belum punya akun?') ?> <a class="underlink" href="<?= h(url('daftar')) ?>"><?= e('Daftar') ?></a><?php endif; ?>
             </p>
         </div>
         <aside class="panel auth-aside">
-            <h2>Akun demo</h2><p class="muted">Gunakan akun contoh untuk mencoba reservasi atau membuka dashboard admin.</p>
+            <h2><?= e('Akun demo') ?></h2><p class="muted"><?= e('Gunakan akun contoh untuk mencoba reservasi atau membuka dashboard admin.') ?></p>
             <dl class="summary-list">
                 <?php summaryRow('Customer', 'rania@contoh.id / demo123'); ?>
                 <?php summaryRow('Admin', 'admin@travelink.id / admin123'); ?>
@@ -41,63 +41,64 @@
     </section>
 <?php elseif ($page === 'ringkasan'): ?>
     <section class="wrap page">
-        <a class="crumb" href="<?= h(url('detail', ['id' => $room['slug'], 'check_in' => $draft['check_in'], 'check_out' => $draft['check_out'], 'guests' => $draft['guests']])) ?>">Kembali ke pilihan kamar</a>
-        <div class="intro"><h1>Ringkasan pesanan</h1><p class="muted">Periksa detail menginap sebelum mengonfirmasi reservasi.</p></div>
+        <a class="crumb" href="<?= h(url('detail', ['id' => $room['slug'], 'check_in' => $draft['check_in'], 'check_out' => $draft['check_out'], 'guests' => $draft['guests']])) ?>"><?= e('Kembali ke pilihan kamar') ?></a>
+        <div class="intro"><h1><?= e('Ringkasan pesanan') ?></h1><p class="muted"><?= e('Periksa detail menginap sebelum mengonfirmasi reservasi.') ?></p></div>
         <div class="checkout-layout">
             <section class="panel">
-                <h2><?= h($room['hotel_name']) ?></h2><p class="muted"><?= h($room['name']) ?> · <?= h($draft['guests']) ?> tamu</p>
+                <h2><?= h($room['hotel_name']) ?></h2><p class="muted"><?= e($room['name']) ?> · <?= h(quantity((int) $draft['guests'], 'tamu', 'guest', 'guests')) ?></p>
                 <dl class="summary-list">
                     <?php
                     summaryRow('Check-in', dateText($draft['check_in']));
                     summaryRow('Check-out', dateText($draft['check_out']));
-                    summaryRow('Durasi menginap', $cost['nights'] . ' malam');
-                    summaryRow('Pembayaran', 'Bayar di hotel');
+                    summaryRow('Durasi menginap', quantity($cost['nights'], 'malam', 'night', 'nights'));
+                    summaryRow('Pembayaran', t('Bayar di hotel'));
                     ?>
                 </dl>
                 <form class="stack" method="post" action="<?= h(url('ringkasan')) ?>">
                     <?= csrfField() ?>
                     <input type="hidden" name="draft_key" value="<?= h($draft['key']) ?>">
-                    <div class="field"><label for="arrival">Jam kedatangan (waktu setempat)</label><select id="arrival" name="arrival">
-                        <option value="">Belum ditentukan</option>
+                    <div class="field"><label for="arrival"><?= e('Jam kedatangan (waktu setempat)') ?></label><select id="arrival" name="arrival">
+                        <option value=""><?= e('Belum ditentukan') ?></option>
                         <?php foreach (arrivalTimes() as $time): ?>
                             <option value="<?= h($time) ?>"<?= $draft['arrival'] === $time ? ' selected' : '' ?>><?= h($time) ?></option>
                         <?php endforeach; ?>
                     </select></div>
-                    <div class="field"><label for="discount">Diskon</label><select id="discount" name="discount_code">
-                        <option value="">Tanpa diskon</option>
+                    <div class="field"><label for="discount"><?= e('Diskon') ?></label><select id="discount" name="discount_code">
+                        <option value=""><?= e('Tanpa diskon') ?></option>
                         <?php foreach (discountsFor($room, $draft) as $discount => $label): ?>
-                            <option value="<?= h($discount) ?>"<?= $draft['discount_code'] === $discount ? ' selected' : '' ?>><?= h($label) ?></option>
+                            <option value="<?= h($discount) ?>"<?= $draft['discount_code'] === $discount ? ' selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>
                     </select></div>
-                    <button class="btn outline" type="submit" name="intent" value="update">Perbarui ringkasan</button>
+                    <button class="btn outline" type="submit" name="intent" value="update"><?= e('Perbarui ringkasan') ?></button>
                 </form>
             </section>
             <section class="panel">
-                <h2>Rincian harga</h2>
+                <h2><?= e('Rincian harga') ?></h2>
                 <dl class="summary-list">
                     <?php
                     summaryRow('Tarif per malam', rupiah($room['nightly_rate']));
-                    summaryRow('Subtotal · ' . $cost['nights'] . ' malam', rupiah($cost['subtotal']));
+                    summaryRow('Subtotal · ' . quantity($cost['nights'], 'malam', 'night', 'nights'), rupiah($cost['subtotal']));
                     if ($cost['discount'] > 0) {
-                        summaryRow('Potongan ' . $draft['discount_code'], '−' . rupiah($cost['discount']));
+                        summaryRow(t('Potongan %s', $draft['discount_code']), '−' . rupiah($cost['discount']));
                     }
                     summaryRow('Total', rupiah($cost['total']), 'total');
                     ?>
                 </dl>
                 <?php if ($error || !$canBook): ?>
-                    <p class="error" role="alert"><?= h($error ?? stayError($draft) ?? 'Kamar ini sudah tidak tersedia. Pilih kamar atau tanggal lain.') ?></p>
+                    <p class="error" role="alert"><?= e($error ?? stayError($draft) ?? 'Kamar ini sudah tidak tersedia. Pilih kamar atau tanggal lain.') ?></p>
                 <?php endif; ?>
                 <form method="post" action="<?= h(url('ringkasan')) ?>">
                     <?= csrfField() ?>
                     <input type="hidden" name="draft_key" value="<?= h($draft['key']) ?>">
-                    <button class="btn checkout-button" type="submit" name="intent" value="confirm"<?= $canBook ? '' : ' disabled' ?>>Konfirmasi pesanan</button>
+                    <button class="btn checkout-button" type="submit" name="intent" value="confirm"<?= $canBook ? '' : ' disabled' ?>><?= e('Konfirmasi pesanan') ?></button>
+                    <button class="btn outline checkout-button" type="submit" name="intent" value="discard"><?= e('Batalkan checkout') ?></button>
                 </form>
             </section>
         </div>
     </section>
 <?php elseif ($page === 'pesanan'): ?>
     <section class="wrap page narrow">
-        <div class="intro"><h1>Pesanan Saya</h1><p class="muted">Lihat kode, tanggal menginap, dan status reservasimu.</p></div>
+        <div class="intro"><h1><?= e('Pesanan Saya') ?></h1><p class="muted"><?= e('Lihat kode, tanggal menginap, dan status reservasimu.') ?></p></div>
         <?php if ($bookings): ?>
             <div class="orders">
                 <?php foreach ($bookings as $booking): ?>
@@ -110,21 +111,28 @@
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
-            <div class="empty"><h2>Belum ada reservasi</h2><p class="muted">Pesanan yang kamu konfirmasi akan muncul di sini.</p>
-                <a class="btn" href="<?= h(destinationUrl()) ?>">Jelajahi Destinasi</a>
+            <div class="empty"><h2><?= e('Belum ada reservasi') ?></h2><p class="muted"><?= e('Pesanan yang kamu konfirmasi akan muncul di sini.') ?></p>
+                <a class="btn" href="<?= h(destinationUrl()) ?>"><?= e('Jelajahi Destinasi') ?></a>
             </div>
         <?php endif; ?>
     </section>
 <?php else: ?>
     <?php $confirmed = $page === 'konfirmasi' && $booking['status'] === CONFIRMED; ?>
     <section class="wrap page narrow">
-        <a class="crumb" href="<?= h(url('pesanan')) ?>">Kembali ke Pesanan Saya</a>
+        <a class="crumb" href="<?= h(url('pesanan')) ?>"><?= e('Kembali ke Pesanan Saya') ?></a>
         <div class="intro">
-            <h1><?= $confirmed ? 'Pesanan terkonfirmasi' : 'Detail pesanan' ?></h1>
-            <p class="muted"><?= $confirmed ? 'Simpan kode ini untuk check-in di hotel.' : 'Kode reservasi' ?></p>
+            <h1><?= e($confirmed ? 'Pesanan terkonfirmasi' : 'Detail pesanan') ?></h1>
+            <p class="muted"><?= e($confirmed ? 'Simpan kode ini untuk check-in di hotel.' : 'Kode reservasi') ?></p>
             <strong class="reservation-code"><?= h($booking['code']) ?></strong>
         </div>
         <?php bookingInfo($booking); ?>
-        <?php if ($confirmed): ?><div class="admin-actions"><a class="btn" href="<?= h(url('pesanan')) ?>">Lihat Pesanan Saya</a></div><?php endif; ?>
+        <?php if ($error): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif; ?>
+        <?php if ($page === 'pesanan-detail' && canChangeStatus($booking, CANCELLED)): cancellationPanel($page, $booking); endif; ?>
+        <?php if ($confirmed): ?>
+            <div class="admin-actions">
+                <a class="btn" href="<?= h(url('pesanan-detail', ['code' => $booking['code']])) ?>"><?= e('Kelola pesanan') ?></a>
+                <a class="btn outline" href="<?= h(url('pesanan')) ?>"><?= e('Lihat Pesanan Saya') ?></a>
+            </div>
+        <?php endif; ?>
     </section>
 <?php endif; ?>

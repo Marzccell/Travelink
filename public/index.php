@@ -20,6 +20,7 @@ $sessionReady = is_dir($sessionDirectory) && @session_start([
     'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
 ]);
 $_SESSION['_token'] ??= bin2hex(random_bytes(32));
+loadPreferences();
 header('Content-Type: text/html; charset=utf-8');
 
 $titles = [
@@ -93,6 +94,12 @@ try {
                     }
                     $error = 'Perubahan status tidak tersedia untuk reservasi ini.';
                     break;
+                case 'pesanan-detail':
+                    if (updateBookingStatus($db, $code, CANCELLED, (int) $user['id'])) {
+                        redirect('pesanan-detail', ['code' => $code]);
+                    }
+                    $error = 'Perubahan status tidak tersedia untuk reservasi ini.';
+                    break;
                 default:
                     http_response_code(405);
                     $page = 'error';
@@ -103,6 +110,20 @@ try {
 
     [$stay, $searchError] = selectStay();
     switch ($page) {
+        case 'beranda':
+            $featured = [];
+            foreach (['Surabaya', 'Makassar', 'Denpasar'] as $featuredCity) {
+                $hotel = catalog($db, $featuredCity)[0] ?? null;
+                if ($hotel) {
+                    $featured[] = $hotel;
+                }
+            }
+            $recentHotels = array_filter(array_map(
+                static fn (string $id) => hotelBySlug($db, $id),
+                $_SESSION['recent_hotels'] ?? []
+            ));
+            $islands = destinationIslands();
+            break;
         case 'hotel':
             $city = mb_substr(trim(input($_GET, 'city')), 0, 64);
             if ($city === '') {
@@ -130,6 +151,8 @@ try {
             if (!$searchError) {
                 [$hotel] = applyAvailability($db, [$hotel], $stay);
             }
+            $recent = $_SESSION['recent_hotels'] ?? [];
+            $_SESSION['recent_hotels'] = array_slice(array_values(array_unique([$hotel['slug'], ...$recent])), 0, 3);
             $gallery = input($_GET, 'foto') === '2' ? 2 : 1;
             break;
         case 'destinasi':

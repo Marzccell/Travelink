@@ -175,8 +175,11 @@ function reserveRoom(PDO $db, int $userId, array $draft): string
     }
 }
 
-function updateBookingStatus(PDO $db, string $code, string $target): bool
+function updateBookingStatus(PDO $db, string $code, string $target, ?int $ownerId = null): bool
 {
+    if ($ownerId !== null && $target !== CANCELLED) {
+        return false;
+    }
     $roomId = query($db, 'SELECT room_type_id FROM bookings WHERE code = ?', [$code])->fetchColumn();
     if ($roomId === false) {
         return false;
@@ -185,8 +188,8 @@ function updateBookingStatus(PDO $db, string $code, string $target): bool
     $db->beginTransaction();
     try {
         query($db, 'SELECT id FROM room_types WHERE id = ? FOR UPDATE', [$roomId])->fetchColumn();
-        $booking = query($db, 'SELECT id, status, check_in, check_out FROM bookings WHERE code = ? FOR UPDATE', [$code])->fetch();
-        $allowed = $booking && canChangeStatus($booking, $target);
+        $booking = query($db, 'SELECT id, user_id, status, check_in, check_out FROM bookings WHERE code = ? FOR UPDATE', [$code])->fetch();
+        $allowed = $booking && ($ownerId === null || (int) $booking['user_id'] === $ownerId) && canChangeStatus($booking, $target);
         if ($allowed) {
             query($db, 'UPDATE bookings SET status = ? WHERE id = ?', [$target, $booking['id']]);
         }

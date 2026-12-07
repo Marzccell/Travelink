@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/geography.php';
+require_once __DIR__ . '/preferences.php';
 
 date_default_timezone_set('Asia/Jakarta');
 
@@ -48,7 +49,9 @@ function rupiah(int $amount): string
 
 function dateText(string $date): string
 {
-    $months = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    $months = preference('lang') === 'en'
+        ? ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        : ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     [$year, $month, $day] = explode('-', $date);
     return (int) $day . ' ' . $months[(int) $month] . ' ' . $year;
 }

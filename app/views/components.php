@@ -4,6 +4,9 @@ declare(strict_types=1);
 function icon(string $name): string
 {
     $paths = [
+        'back' => '<path d="m10 5-7 7 7 7M3 12h18"/>',
+        'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/>',
+        'moon' => '<path d="M20.8 14.5A9 9 0 0 1 9.5 3.2a9 9 0 1 0 11.3 11.3Z"/>',
         'brand' => '<path d="m3 18 6.3-11 4.1 7.1 2.6-4.5L21 18Z"/><path d="M3 18h18"/>',
         'pin' => '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
         'search' => '<circle cx="10.7" cy="10.7" r="5.7"/><path d="m15 15 4.5 4.5"/>',
@@ -25,7 +28,7 @@ function brand(string $target = 'beranda'): void
 function navLink(string $target, string $label, bool $active, ?string $icon = null): void
 {
     ?>
-    <a class="nav-link" href="<?= h(url($target)) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= $icon ? icon($icon) : '' ?><?= h($label) ?></a>
+    <a class="nav-link" href="<?= h(url($target)) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= $icon ? icon($icon) : '' ?><?= e($label) ?></a>
     <?php
 }
 
@@ -42,7 +45,7 @@ function searchForm(string $page, string $city, array $stay, ?string $error = nu
         <?php endif; ?>
         <div class="search-fields">
             <?php if (!$slug): ?>
-                <div class="field location"><span class="field-label">Lokasi</span>
+                <div class="field location"><span class="field-label"><?= e('Lokasi') ?></span>
                     <div class="place-field"><?= icon('pin') ?><span><?= h($city) ?></span></div>
                 </div>
             <?php endif; ?>
@@ -52,14 +55,14 @@ function searchForm(string $page, string $city, array $stay, ?string $error = nu
             <div class="field"><label for="check-out">Check-out</label>
                 <input id="check-out" type="date" name="check_out" min="<?= shiftDate(today(), 1) ?>" value="<?= h($stay['check_out']) ?>" required>
             </div>
-            <div class="field"><label for="guests">Tamu</label><select id="guests" name="guests">
+            <div class="field"><label for="guests"><?= e('Tamu') ?></label><select id="guests" name="guests">
                 <?php for ($guests = 1; $guests <= 4; $guests++): ?>
-                    <option value="<?= $guests ?>"<?= (int) $stay['guests'] === $guests ? ' selected' : '' ?>><?= $guests ?> tamu</option>
+                    <option value="<?= $guests ?>"<?= (int) $stay['guests'] === $guests ? ' selected' : '' ?>><?= h(quantity($guests, 'tamu', 'guest', 'guests')) ?></option>
                 <?php endfor; ?>
             </select></div>
-            <button class="btn" type="submit"><?= $slug ? 'Cek kamar' : icon('search') . ' Cari hotel' ?></button>
+            <button class="btn" type="submit"><?= $slug ? e('Cek kamar') : icon('search') . ' ' . e('Cari hotel') ?></button>
         </div>
-        <?php if ($error): ?><p class="error" role="alert"><?= h($error) ?></p><?php endif; ?>
+        <?php if ($error): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif; ?>
     </form>
     <?php
 }
@@ -68,7 +71,7 @@ function photo(int $index, bool $cover = false): void
 {
     if ($cover) {
         ?>
-        <div class="photo cover"><img src="assets/surabaya-hotel.jpg" alt="Ilustrasi halaman hotel dengan kolam renang"></div>
+        <div class="photo cover"><img src="assets/surabaya-hotel.jpg" alt="<?= e('Ilustrasi halaman hotel dengan kolam renang') ?>"></div>
         <?php
         return;
     }
@@ -80,9 +83,16 @@ function photo(int $index, bool $cover = false): void
     ];
     ?>
     <div class="photo<?= $index % 2 ? ' right' : '' ?><?= $index > 1 ? ' bottom' : '' ?>">
-        <img src="assets/hotel-gallery.jpg" alt="<?= h($alt[$index]) ?>" loading="lazy">
+        <img src="assets/hotel-gallery.jpg" alt="<?= e($alt[$index]) ?>" loading="lazy">
     </div>
     <?php
+}
+
+function hotelDescription(array $hotel): string
+{
+    return $hotel['description'] === 'Hotel contoh di ' . $hotel['city'] . ' untuk simulasi reservasi Travelink.'
+        ? t('Hotel contoh di %s untuk simulasi reservasi Travelink.', $hotel['city'])
+        : t($hotel['description']);
 }
 
 function hotelCard(array $hotel, ?array $stay = null): void
@@ -90,20 +100,20 @@ function hotelCard(array $hotel, ?array $stay = null): void
     $available = array_filter($hotel['rooms'], static fn ($room) => ($room['free'] ?? 0) > 0);
     $bookable = array_filter($hotel['rooms'], static fn ($room) => $room['inventory'] > 0);
     $rates = array_column($available ?: $bookable ?: $hotel['rooms'], 'nightly_rate');
-    $caption = $stay === null ? $hotel['description']
-        : ($available ? implode(' · ', array_column($available, 'name')) : 'Tidak ada kamar untuk pilihan ini');
+    $caption = $stay === null ? hotelDescription($hotel)
+        : ($available ? implode(' · ', array_map('t', array_column($available, 'name'))) : t('Tidak ada kamar untuk pilihan ini'));
     ?>
     <a class="card" href="<?= h(url('detail', ['id' => $hotel['slug']] + ($stay ?? []))) ?>">
         <?php photo((int) $hotel['photo']); ?>
         <div class="card-content">
-            <div class="card-meta"><span><?= h($hotel['area']) ?>, <?= h($hotel['city']) ?></span>
-                <span class="stars" aria-label="Hotel bintang <?= h($hotel['stars']) ?>">★ <?= h($hotel['stars']) ?></span>
+            <div class="card-meta"><span><?= e($hotel['area']) ?>, <?= h($hotel['city']) ?></span>
+                <span class="stars" aria-label="<?= e('Hotel bintang %d', $hotel['stars']) ?>">★ <?= h($hotel['stars']) ?></span>
             </div>
             <h3><?= h($hotel['name']) ?></h3><p class="muted small"><?= h($caption) ?></p>
             <div class="card-rate">
-                <?php if (str_starts_with($hotel['slug'], 'demo-')): ?><span class="tag">Hotel demo</span><?php endif; ?>
-                <?php if ($rates): ?><span class="small muted">Mulai <strong><?= rupiah(min($rates)) ?></strong> / malam</span><?php endif; ?>
-                <?php if ($stay !== null && !$available): ?><span class="tag cancelled">Kamar tidak tersedia</span><?php endif; ?>
+                <?php if (str_starts_with($hotel['slug'], 'demo-')): ?><span class="tag"><?= e('Hotel demo') ?></span><?php endif; ?>
+                <?php if ($rates): ?><span class="small muted"><?= e('Mulai') ?> <strong><?= rupiah(min($rates)) ?></strong> <?= e('/ malam') ?></span><?php endif; ?>
+                <?php if ($stay !== null && !$available): ?><span class="tag cancelled"><?= e('Kamar tidak tersedia') ?></span><?php endif; ?>
             </div>
         </div>
     </a>
@@ -113,14 +123,14 @@ function hotelCard(array $hotel, ?array $stay = null): void
 function statusTag(string $status): string
 {
     $class = match ($status) { COMPLETED => ' done', CANCELLED => ' cancelled', default => '' };
-    return '<span class="tag' . $class . '">' . h($status) . '</span>';
+    return '<span class="tag' . $class . '">' . e($status) . '</span>';
 }
 
 function summaryRow(string $label, string|int $value, string $style = ''): void
 {
     ?>
     <div class="summary-row<?= $style === 'total' ? ' total' : '' ?>">
-        <dt><?= h($label) ?></dt><dd><?= $style === 'status' ? statusTag($value) : h($value) ?></dd>
+        <dt><?= e($label) ?></dt><dd><?= $style === 'status' ? statusTag($value) : h($value) ?></dd>
     </div>
     <?php
 }
@@ -133,20 +143,63 @@ function bookingInfo(array $booking): void
         <?php
         summaryRow('Status', $booking['status'], 'status');
         summaryRow('Hotel', $booking['hotel_name']);
-        summaryRow('Kamar', $booking['room_name']);
+        summaryRow('Kamar', t($booking['room_name']));
         summaryRow('Check-in', dateText($booking['check_in']));
         summaryRow('Check-out', dateText($booking['check_out']));
-        summaryRow('Tamu', $booking['guests'] . ' tamu');
-        summaryRow($nights . ' malam × ' . rupiah($booking['nightly_rate']), rupiah($nights * $booking['nightly_rate']));
+        summaryRow('Tamu', quantity($booking['guests'], 'tamu', 'guest', 'guests'));
+        summaryRow(quantity($nights, 'malam', 'night', 'nights') . ' × ' . rupiah($booking['nightly_rate']), rupiah($nights * $booking['nightly_rate']));
         if ($booking['arrival']) {
-            summaryRow('Jam kedatangan', substr($booking['arrival'], 0, 5) . ' waktu setempat');
+            summaryRow('Jam kedatangan', substr($booking['arrival'], 0, 5) . ' ' . t('waktu setempat'));
         }
         if ($booking['discount'] > 0) {
-            summaryRow('Diskon ' . $booking['discount_code'], '−' . rupiah($booking['discount']));
+            summaryRow(t('Diskon %s', $booking['discount_code']), '−' . rupiah($booking['discount']));
         }
-        summaryRow('Pembayaran', 'Bayar di hotel');
+        summaryRow('Pembayaran', t('Bayar di hotel'));
         summaryRow('Total', rupiah($booking['total']), 'total');
         ?>
     </dl></div>
+    <?php
+}
+
+function cancellationPanel(string $page, array $booking): void
+{
+    $parameters = ['code' => $booking['code']];
+    if (input($_GET, 'confirm') !== 'batalkan') {
+        ?>
+        <div class="admin-actions">
+            <a class="btn outline danger-link" href="<?= h(url($page, $parameters + ['confirm' => 'batalkan'])) ?>#pembatalan"><?= e('Batalkan pesanan') ?></a>
+        </div>
+        <?php
+        return;
+    }
+    ?>
+    <div class="panel cancel-panel" id="pembatalan">
+        <h2><?= e('Batalkan reservasi ini?') ?></h2>
+        <p class="muted"><?= e('Unit akan kembali tersedia untuk tanggal tersebut.') ?></p>
+        <form class="admin-actions" method="post" action="<?= h(url($page, $parameters)) ?>">
+            <?= csrfField() ?>
+            <a class="btn outline" href="<?= h(url($page, $parameters)) ?>"><?= e('Pertahankan reservasi') ?></a>
+            <button class="btn danger" type="submit" name="status" value="<?= CANCELLED ?>"><?= e('Ya, batalkan reservasi') ?></button>
+        </form>
+    </div>
+    <?php
+}
+
+function destinationLandscape(array $palette, string $name): void
+{
+    [$sky, $sun, $ridge, $hill, $water] = $palette;
+    $seed = crc32($name);
+    $sunX = 73 + $seed % 24;
+    $peak = 22 + ($seed >> 6) % 15;
+    $shore = 48 + ($seed >> 13) % 9;
+    ?>
+    <svg viewBox="0 0 120 72" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <rect width="120" height="72" fill="<?= h($sky) ?>"/>
+        <circle cx="<?= $sunX ?>" cy="15" r="7" fill="<?= h($sun) ?>"/>
+        <path d="M0 49L25 <?= $peak ?>L46 40L71 <?= $peak + 6 ?>L120 53V72H0Z" fill="<?= h($ridge) ?>"/>
+        <path d="M0 66L27 <?= $shore ?>L54 57L86 <?= $shore - 6 ?>L120 56V72H0Z" fill="<?= h($hill) ?>"/>
+        <path d="M0 62H120V72H0Z" fill="<?= h($water) ?>"/>
+        <path d="M0 65H120M19 68H72" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".5"/>
+    </svg>
     <?php
 }

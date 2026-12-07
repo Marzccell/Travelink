@@ -82,12 +82,14 @@ if (destinations && "fetch" in window && "AbortController" in window) {
       const markup = new DOMParser().parseFromString(await response.text(), "text/html");
       if (request.signal.aborted) return;
       const nextExplorer = markup.querySelector("#jelajah-pulau");
+      const nextBar = markup.querySelector("[data-destination-bar]");
       const selected = nextExplorer?.dataset.selectedIsland;
-      if (selected === undefined) throw new Error("Halaman destinasi tidak tersedia.");
+      if (selected === undefined || !nextBar) throw new Error("Halaman destinasi tidak tersedia.");
 
       focusIsland(selected);
       explorer.querySelectorAll(revealItems).forEach(element => reveal?.unobserve(element));
       explorer.replaceWith(nextExplorer);
+      destinations.querySelector("[data-destination-bar]").replaceWith(nextBar);
       observeEntrances(nextExplorer);
       renderedQuery = address.search;
 
