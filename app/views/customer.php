@@ -43,7 +43,9 @@
     <section class="wrap page">
         <a class="crumb" href="<?= h(url('detail', ['id' => $room['slug'], 'check_in' => $draft['check_in'], 'check_out' => $draft['check_out'], 'guests' => $draft['guests']])) ?>"><?= e('Kembali ke pilihan kamar') ?></a>
         <div class="intro"><h1><?= e('Ringkasan pesanan') ?></h1><p class="muted"><?= e('Periksa detail menginap sebelum mengonfirmasi reservasi.') ?></p></div>
-        <div class="checkout-layout">
+        <form id="checkout-form" class="checkout-layout" method="post" action="<?= h(url('ringkasan')) ?>">
+            <?= csrfField() ?>
+            <input type="hidden" name="draft_key" value="<?= h($draft['key']) ?>">
             <section class="panel">
                 <h2><?= h($room['hotel_name']) ?></h2><p class="muted"><?= e($room['name']) ?> · <?= h(quantity((int) $draft['guests'], 'tamu', 'guest', 'guests')) ?></p>
                 <dl class="summary-list">
@@ -54,9 +56,7 @@
                     summaryRow('Pembayaran', t('Bayar di hotel'));
                     ?>
                 </dl>
-                <form class="stack" method="post" action="<?= h(url('ringkasan')) ?>">
-                    <?= csrfField() ?>
-                    <input type="hidden" name="draft_key" value="<?= h($draft['key']) ?>">
+                <div class="stack">
                     <div class="field"><label for="arrival"><?= e('Jam kedatangan (waktu setempat)') ?></label><select id="arrival" name="arrival">
                         <option value=""><?= e('Belum ditentukan') ?></option>
                         <?php foreach (arrivalTimes() as $time): ?>
@@ -64,13 +64,16 @@
                         <?php endforeach; ?>
                     </select></div>
                     <div class="field"><label for="discount"><?= e('Diskon') ?></label><select id="discount" name="discount_code">
-                        <option value=""><?= e('Tanpa diskon') ?></option>
-                        <?php foreach (discountsFor($room, $draft) as $discount => $label): ?>
-                            <option value="<?= h($discount) ?>"<?= $draft['discount_code'] === $discount ? ' selected' : '' ?>><?= e($label) ?></option>
+                        <?php foreach (['' => 'Tanpa diskon'] + discountsFor($room, $draft) as $discount => $label): ?>
+                            <?php $optionCost = quote($room, array_replace($draft, ['discount_code' => $discount])); ?>
+                            <option value="<?= h($discount) ?>"<?= $draft['discount_code'] === $discount ? ' selected' : '' ?>
+                                data-total="<?= h(rupiah($optionCost['total'])) ?>"
+                                data-discount="<?= $optionCost['discount'] > 0 ? h('−' . rupiah($optionCost['discount'])) : '' ?>"
+                                data-discount-label="<?= h(t('Potongan %s', $discount)) ?>"><?= e($label) ?></option>
                         <?php endforeach; ?>
                     </select></div>
                     <button class="btn outline" type="submit" name="intent" value="update"><?= e('Perbarui ringkasan') ?></button>
-                </form>
+                </div>
             </section>
             <section class="panel">
                 <h2><?= e('Rincian harga') ?></h2>
@@ -78,23 +81,21 @@
                     <?php
                     summaryRow('Tarif per malam', rupiah($room['nightly_rate']));
                     summaryRow('Subtotal · ' . quantity($cost['nights'], 'malam', 'night', 'nights'), rupiah($cost['subtotal']));
-                    if ($cost['discount'] > 0) {
-                        summaryRow(t('Potongan %s', $draft['discount_code']), '−' . rupiah($cost['discount']));
-                    }
-                    summaryRow('Total', rupiah($cost['total']), 'total');
                     ?>
+                    <div id="checkout-discount" class="summary-row"<?= $cost['discount'] > 0 ? '' : ' hidden' ?>>
+                        <dt><?= h(t('Potongan %s', $draft['discount_code'])) ?></dt><dd><?= h('−' . rupiah($cost['discount'])) ?></dd>
+                    </div>
+                    <div class="summary-row total">
+                        <dt><?= e('Total') ?></dt><dd id="checkout-total" aria-live="polite"><?= h(rupiah($cost['total'])) ?></dd>
+                    </div>
                 </dl>
                 <?php if ($error || !$canBook): ?>
                     <p class="error" role="alert"><?= e($error ?? stayError($draft) ?? 'Kamar ini sudah tidak tersedia. Pilih kamar atau tanggal lain.') ?></p>
                 <?php endif; ?>
-                <form method="post" action="<?= h(url('ringkasan')) ?>">
-                    <?= csrfField() ?>
-                    <input type="hidden" name="draft_key" value="<?= h($draft['key']) ?>">
-                    <button class="btn checkout-button" type="submit" name="intent" value="confirm"<?= $canBook ? '' : ' disabled' ?>><?= e('Konfirmasi pesanan') ?></button>
-                    <button class="btn outline checkout-button" type="submit" name="intent" value="discard"><?= e('Batalkan checkout') ?></button>
-                </form>
+                <button class="btn checkout-button" type="submit" name="intent" value="confirm"<?= $canBook ? '' : ' disabled' ?>><?= e('Konfirmasi pesanan') ?></button>
+                <button class="btn outline checkout-button" type="submit" name="intent" value="discard"><?= e('Batalkan checkout') ?></button>
             </section>
-        </div>
+        </form>
     </section>
 <?php elseif ($page === 'pesanan'): ?>
     <section class="wrap page narrow">

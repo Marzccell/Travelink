@@ -91,10 +91,13 @@ p + p { margin-top: .65rem; }
 
 .hero-shell { padding-block: 1.35rem clamp(1.5rem, 5vw, 3.5rem); }
 .hero { min-height: 530px; display: flex; align-items: center; isolation: isolate; position: relative; overflow: hidden; border-radius: 1.2rem; background: #254539; color: #fff; }
-.hero > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; animation: hero-image-enter .95s cubic-bezier(.2,.75,.24,1) both; }
+.hero > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 30 23 / 94%) 0%, rgb(8 30 23 / 78%) 31%, rgb(8 30 23 / 22%) 67%, rgb(8 30 23 / 4%) 100%); }
-.hero-copy { padding: 3rem 4.25rem 5rem; max-width: 42rem; animation: hero-enter .38s ease-out; }
-@keyframes hero-enter { from { opacity: 0; transform: translateY(.5rem); } }
+.hero-copy { padding: 3rem 4.25rem 5rem; max-width: 42rem; }
+.hero-intro > img { animation: hero-image-enter .95s cubic-bezier(.2,.75,.24,1) both paused; }
+.hero-intro .hero-copy { animation: hero-enter .65s cubic-bezier(.2,.75,.24,1) both paused; }
+.hero-intro-ready > img, .hero-intro-ready .hero-copy { animation-play-state: running; }
+@keyframes hero-enter { from { opacity: .35; transform: translateY(.85rem); } }
 @keyframes hero-image-enter { from { transform: scale(1.065); } }
 .hero-copy .eyebrow { color: #e4f0dd; margin-bottom: 1.15rem; }
 .hero h1 { font-size: clamp(3.25rem, 6.1vw, 5.55rem); line-height: .98; letter-spacing: -.045em; }

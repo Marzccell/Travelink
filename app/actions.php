@@ -142,21 +142,22 @@ function checkoutAction(PDO $db, array $user): string
         unset($_SESSION['draft']);
         redirect('detail', ['id' => $room['slug']]);
     }
-    if ($intent === 'update') {
-        $arrival = input($_POST, 'arrival');
-        $discount = input($_POST, 'discount_code');
-        if ($arrival !== '' && !in_array($arrival, arrivalTimes(), true)) {
-            return 'Pilih jam kedatangan yang tersedia.';
-        }
-        if ($discount !== '' && !isset(discountsFor($room, $draft)[$discount])) {
-            return 'Diskon tidak berlaku untuk pilihan kamar ini.';
-        }
-        $_SESSION['draft']['arrival'] = $arrival;
-        $_SESSION['draft']['discount_code'] = $discount;
-        redirect('ringkasan');
-    }
-    if ($intent !== 'confirm') {
+    if (!in_array($intent, ['update', 'confirm'], true)) {
         return 'Pilih tindakan untuk pesanan ini.';
+    }
+    $arrival = input($_POST, 'arrival', $draft['arrival']);
+    $discount = input($_POST, 'discount_code', $draft['discount_code']);
+    if ($arrival !== '' && !in_array($arrival, arrivalTimes(), true)) {
+        return 'Pilih jam kedatangan yang tersedia.';
+    }
+    if ($discount !== '' && !isset(discountsFor($room, $draft)[$discount])) {
+        return 'Diskon tidak berlaku untuk pilihan kamar ini.';
+    }
+    $draft['arrival'] = $arrival;
+    $draft['discount_code'] = $discount;
+    $_SESSION['draft'] = $draft;
+    if ($intent === 'update') {
+        redirect('ringkasan');
     }
     try {
         $code = reserveRoom($db, (int) $user['id'], $draft);

@@ -1,6 +1,41 @@
 "use strict";
 
 const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const hero = document.querySelector(".hero");
+if (hero && !motion.matches) {
+  hero.classList.add("hero-intro");
+
+  // Start the entrance once the document has loaded and had a chance to paint.
+  const playIntro = () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => hero.classList.add("hero-intro-ready"));
+    });
+  };
+  if (document.readyState === "complete") playIntro();
+  else window.addEventListener("pageshow", playIntro, { once: true });
+}
+
+const checkout = document.querySelector("#checkout-form");
+if (checkout) {
+  const discount = checkout.querySelector("#discount");
+  const discountRow = checkout.querySelector("#checkout-discount");
+  const total = checkout.querySelector("#checkout-total");
+
+  function updatePrice() {
+    const { discount: amount, discountLabel, total: price } = discount.selectedOptions[0].dataset;
+    discountRow.hidden = !amount;
+    discountRow.querySelector("dt").textContent = discountLabel;
+    discountRow.querySelector("dd").textContent = amount;
+    total.textContent = price;
+  }
+
+  discount.addEventListener("change", updatePrice);
+  window.addEventListener("pageshow", updatePrice);
+  updatePrice();
+  checkout.querySelector('button[value="update"]').hidden = true;
+}
+
 const revealItems = "[data-reveal], .guide-items > div, .stats > .stat";
 const reveal = "IntersectionObserver" in window && "animate" in Element.prototype
   ? new IntersectionObserver(entries => {
