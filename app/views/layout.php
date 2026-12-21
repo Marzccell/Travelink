@@ -8,6 +8,12 @@ $adminPage = in_array($page, ['admin', 'reservasi'], true);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="<?= e('Jelajahi destinasi Indonesia dan coba reservasi hotel melalui Travelink.') ?>">
     <meta name="theme-color" content="#163b32">
+    <style>
+        /* Opt in before Chrome begins loading external stylesheets for navigation. */
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition { navigation: auto; }
+        }
+    </style>
     <title>Travelink — <?= e($titles[$page]) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

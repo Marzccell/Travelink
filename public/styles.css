@@ -285,10 +285,8 @@ p + p { margin-top: .65rem; }
 
 @media (prefers-reduced-motion: no-preference) {
   :root:has(.destinations) { scroll-behavior: smooth; }
-  @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: content-exit .14s ease-in both; }
   ::view-transition-new(root) { animation: content-enter .25s ease-out both; }
-
 }
 
 @media (min-width: 900px) and (min-height: 735px) and (prefers-reduced-motion: no-preference) {
